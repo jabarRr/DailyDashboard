@@ -14,5 +14,12 @@ def merge_intervals(intervals: Iterable[Interval]) -> list[Interval]:
 
     The input can be in any order and must not be changed.
     """
-    # Yours to write. tests/test_merge_intervals.py describes what it must do.
-    raise NotImplementedError("merge_intervals is waiting for you")
+    merged: list[Interval] = []
+    for current in sorted(intervals):
+        if merged and current.start <= merged[-1].end:
+            last = merged[-1]
+            # max() matters when `current` sits entirely inside `last`.
+            merged[-1] = Interval(last.start, max(last.end, current.end))
+        else:
+            merged.append(current)
+    return merged
