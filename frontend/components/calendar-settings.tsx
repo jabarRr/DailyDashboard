@@ -29,6 +29,7 @@ export function CalendarSettings() {
     <section>
       <h2 className="mb-2 font-medium">QMUL timetable</h2>
       <div className="card space-y-3 p-4">
+        {!calendar.data && !calendar.error && <p className="text-muted">Loading...</p>}
         {connected && <Status calendar={calendar.data!} />}
         {calendar.data && (!connected || replacing) && (
           <form
@@ -40,8 +41,20 @@ export function CalendarSettings() {
             }}
           >
             <Field label="Paste your iCal link">
-              {/* Hidden like a password, because anyone with the link can see the timetable. */}
-              <input name="url" type="password" required autoComplete="off" className="field" />
+              {/* Not a password box: password managers put their own menus over those. */}
+              <input
+                name="url"
+                type="text"
+                inputMode="url"
+                required
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                data-1p-ignore
+                data-lpignore="true"
+                placeholder="https:// or webcal://"
+                className="field"
+              />
             </Field>
             <p className="text-sm text-muted">
               Treat this link like a password. It&apos;s stored encrypted and never shown again.
@@ -52,6 +65,11 @@ export function CalendarSettings() {
           </form>
         )}
         <ErrorText>{error ?? calendar.error}</ErrorText>
+        {!calendar.data && calendar.error && (
+          <button type="button" className="button" onClick={calendar.reload}>
+            Try again
+          </button>
+        )}
         {connected && (
           <div className="flex flex-wrap items-center">
             {!replacing && (
