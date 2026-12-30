@@ -105,9 +105,7 @@ def free_time_from(free: FreeTime, now: datetime, settings: Settings) -> FreeTim
     return _summarise(sorted(left, key=lambda block: block.span), settings)
 
 
-def sleep_shortfall(
-    bedtime: datetime, next_wake: datetime, settings: Settings
-) -> timedelta | None:
+def sleep_shortfall(bedtime: datetime, next_wake: datetime, settings: Settings) -> timedelta | None:
     """How far a night falls short of the sleep target, or None if it doesn't."""
     missing = settings.sleep_target - (next_wake - bedtime)
     return missing if missing > ZERO else None
@@ -163,9 +161,7 @@ def _worth_going_home(trip: list[Event], following: Event, settings: Settings) -
     return at_home >= settings.min_time_at_home
 
 
-def _make_outing(
-    trip: list[Event], settings: Settings, buffer: timedelta | None = None
-) -> Outing:
+def _make_outing(trip: list[Event], settings: Settings, buffer: timedelta | None = None) -> Outing:
     last = max(trip, key=lambda e: e.span.end)
     return Outing(
         kind=trip[0].kind,

@@ -2,10 +2,18 @@
 name = "daily-dashboard-backend"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = ["tzdata"]
+dependencies = [
+    "alembic>=1.20",
+    "argon2-cffi>=25.1",
+    "fastapi>=0.170",
+    "psycopg[binary]>=3.3",
+    "pydantic-settings>=2.16",
+    "sqlalchemy>=2.1",
+    "tzdata",
+]
 
 [project.optional-dependencies]
-dev = ["mypy", "pytest", "ruff"]
+dev = ["httpx2", "mypy", "pytest", "ruff", "uvicorn"]
 
 [build-system]
 requires = ["setuptools>=77"]
@@ -19,6 +27,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+extend-exclude = ["migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "DTZ"]
