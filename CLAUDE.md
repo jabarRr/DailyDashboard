@@ -2,14 +2,16 @@
 
 Personal, single-user app that shows how much free time a day really has.
 
-## Commands (run in `backend/`, PowerShell)
-- Set up: `py -3.13 -m venv .venv`, then `.venv\Scripts\python -m pip install -e ".[dev]"`
-- Test: `.venv\Scripts\python -m pytest`
-- Lint: `.venv\Scripts\python -m ruff check .`
-- Types: `.venv\Scripts\python -m mypy`
+## Commands (run in the repo root, PowerShell)
+- Set up: `npm install`, `npm install --prefix frontend`, then in `backend/`: `py -3.13 -m venv .venv` and `.venv\Scripts\python -m pip install -e ".[dev]"`
+- Run everything: `npm run dev`, then open http://localhost:3000
+- All checks: `npm run check`. Backend tests only: `npm test`
+- After changing the API: `npm run types`
+- After changing `app/tables.py`: create a migration with Alembic and read it before running it
+- Set the passphrase: `npm run passphrase`. Hosting: see `DEPLOY.md`
 
 ## Conventions
-- Python owns logic and data. Next.js (from phase 2) owns the UI. Never duplicate logic.
+- Python owns logic and data. Next.js owns the UI. Never duplicate logic.
 - `app/engine` is pure: no database, API, or reading the clock. Pass `now` in.
 - Datetimes in the engine are UTC. Convert with `app/engine/clock.py`, using Europe/London.
 - Write engine tests first. Commit in small steps. Never commit or log secrets, including the calendar URL.
@@ -25,3 +27,7 @@ Personal, single-user app that shows how much free time a day really has.
 - In-person uni and work on one day gives a warning and no totals.
 - Fourth has no shift export, so shifts are entered by hand. Never scrape it.
 - A day with no committed tasks breaks the streak. Rest days and days under 1 hour of realistic work time pause it.
+- Local work and tests use a Postgres that runs inside the project (`.localdb/`), never the hosted database.
+- Sign-in is one passphrase (Argon2 hash in the environment) and a revocable session per device. Only token hashes are stored.
+- Shifts and one-off activities are stored as UTC moments. Weekly ones are stored as London wall-clock rules and worked out when read.
+- API types for the website are generated, never written by hand.
