@@ -15,8 +15,8 @@ def resolve_shift_end(day: date, start: time, end: time) -> date:
 
     `start` and `end` are never equal: the API rejects that first.
     """
-    # Yours to write. tests/test_schedule.py describes what it must do.
-    raise NotImplementedError("resolve_shift_end is waiting for you")
+    # An end time earlier than the start can only mean the next day.
+    return day + timedelta(days=1) if end < start else day
 
 
 def to_moments(day: date, start: time, end: time) -> tuple[datetime, datetime]:
