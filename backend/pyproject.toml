@@ -5,9 +5,12 @@ requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20",
     "argon2-cffi>=25.1",
+    "cryptography>=51",
     "fastapi>=0.170",
+    "icalendar>=7.3",
     "psycopg[binary]>=3.3",
     "pydantic-settings>=2.16",
+    "recurring-ical-events>=3.10",
     "sqlalchemy>=2.1",
     "tzdata",
 ]

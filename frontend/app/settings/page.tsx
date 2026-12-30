@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CalendarSettings } from "@/components/calendar-settings";
 import { ErrorText, Field, Title } from "@/components/ui";
 import { api, send, type Place } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
@@ -29,7 +30,9 @@ export default function SettingsPage() {
       <Title>Settings</Title>
       <ErrorText>{places.error ?? devices.error ?? error}</ErrorText>
 
-      <section>
+      <CalendarSettings />
+
+      <section className="mt-10">
         <h2 className="font-medium">Places and travel</h2>
         <p className="mb-3 text-sm text-muted">
           Minutes each way. Usable is how much of the journey you can do light work in.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { WEEKDAYS } from "@/lib/dates";
 
 export function Title({ children }: { children: ReactNode }) {
   return <h1 className="mb-5 text-2xl font-semibold tracking-tight">{children}</h1>;
@@ -51,5 +52,35 @@ export function TimeFields({
         />
       </Field>
     </div>
+  );
+}
+
+export function WeekdayPicker({
+  chosen,
+  onChange,
+}: {
+  chosen: number[];
+  onChange: (days: number[]) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-1 text-sm text-muted">On</legend>
+      <div className="grid grid-cols-7 gap-1">
+        {WEEKDAYS.map((name, day) => {
+          const on = chosen.includes(day);
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? chosen.filter((d) => d !== day) : [...chosen, day])}
+              className="h-11 rounded-lg border border-line text-sm aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+            >
+              {name}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }

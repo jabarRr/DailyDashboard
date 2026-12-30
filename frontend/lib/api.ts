@@ -3,6 +3,7 @@ import type { components, paths } from "./api-types";
 
 export type Place = components["schemas"]["PlaceOut"];
 export type Rule = components["schemas"]["RuleOut"];
+export type Calendar = components["schemas"]["CalendarOut"];
 export type ScheduleItem = components["schemas"]["ScheduleItem"];
 
 export const api = createClient<paths>();

@@ -199,3 +199,56 @@ def test_weekly_activity_keeps_its_time_when_the_clocks_change(client: TestClien
     client.post("/api/activity-rules", json={**GYM, "weekdays": [5], "starts_on": "2027-03-20"})
     items = schedule(client, "2027-03-20", 15)
     assert [item["start"] for item in items] == ["18:00:00"] * 3
+
+
+# Weekly shifts. 2027-01-16 and 17 are a weekend.
+
+WEEKENDS = {
+    "kind": "work",
+    "title": "Shift",
+    "weekdays": [5, 6],
+    "start": "09:00",
+    "end": "16:30",
+    "starts_on": "2027-01-11",
+}
+
+
+def add_weekends(client: TestClient) -> int:
+    return int(client.post("/api/activity-rules", json=WEEKENDS).json())
+
+
+def test_weekend_shifts_repeat_with_work_travel(client: TestClient) -> None:
+    add_weekends(client)
+    items = schedule(client)
+    assert [i["date"][-2:] for i in items] == ["16", "17", "23", "24"]
+    assert {(i["kind"], i["start"], i["end"], i["travel_minutes"]) for i in items} == {
+        ("work", "09:00:00", "16:30:00", 60)
+    }
+
+
+def test_changing_one_weekend_leaves_the_rest(client: TestClient) -> None:
+    rule = add_weekends(client)
+    body = {
+        "date": "2027-01-16",
+        "to": {"date": "2027-01-16", "start": "10:00", "end": "14:00"},
+    }
+    assert client.post(f"/api/activity-rules/{rule}/move", json=body).status_code == 204
+    assert [i["start"] for i in schedule(client)] == ["10:00:00"] + ["09:00:00"] * 3
+
+
+def test_extra_shift_cannot_overlap_a_weekly_one(client: TestClient) -> None:
+    add_weekends(client)
+    assert add_shift(client, "2027-01-16", "12:00", "18:00") == 409
+    assert add_shift(client, "2027-01-15", "20:00", "10:00") == 409  # runs into Saturday
+    assert add_shift(client, "2027-01-16", "16:30", "20:00") == 201
+    assert add_shift(client, "2027-01-13", "12:00", "18:00") == 201
+
+
+def test_moving_onto_another_shift_changes_nothing(client: TestClient) -> None:
+    rule = add_weekends(client)
+    body = {
+        "date": "2027-01-16",
+        "to": {"date": "2027-01-17", "start": "10:00", "end": "14:00"},
+    }
+    assert client.post(f"/api/activity-rules/{rule}/move", json=body).status_code == 409
+    assert len(schedule(client)) == 4

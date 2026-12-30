@@ -8,6 +8,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    SecretStr,
     StringConstraints,
     model_validator,
 )
@@ -91,6 +92,9 @@ class ActivityIn(ActivityDetails):
 
 
 class RuleIn(ActivityDetails):
+    """A weekly activity or shift. A shift's place is always work."""
+
+    kind: Literal["work", "activity"] = "activity"
     weekdays: Annotated[set[Weekday], Field(min_length=1)]
     starts_on: date
     ends_on: date | None = None
@@ -104,6 +108,7 @@ class RuleIn(ActivityDetails):
 
 class RuleOut(Out):
     id: int
+    kind: Literal["work", "activity"]
     title: str
     weekdays: list[int]
     start: time
@@ -118,6 +123,30 @@ class SkipIn(BaseModel):
     date: date
 
 
+class MoveIn(BaseModel):
+    """Changes one date of a weekly activity or shift."""
+
+    date: date
+    to: ShiftIn
+
+
+class CalendarIn(BaseModel):
+    url: Annotated[SecretStr, Field(min_length=1, max_length=2000)]
+
+
+class SyncIn(BaseModel):
+    only_if_stale: bool = False
+
+
+class CalendarOut(BaseModel):
+    connected: bool
+    last_synced_at: datetime | None = None
+    last_error: str | None = None
+    added: int = 0
+    changed: int = 0
+    removed: int = 0
+
+
 class ScheduleItem(BaseModel):
     """One thing on one day. It has an `event_id` or a `rule_id`, never both."""
 
@@ -129,6 +158,7 @@ class ScheduleItem(BaseModel):
     ends_next_day: bool
     place: str | None
     place_id: int | None
+    location: str | None = None
     travel_minutes: int
     travel_override: int | None
     event_id: int | None = None

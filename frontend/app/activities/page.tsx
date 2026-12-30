@@ -28,6 +28,8 @@ export default function ActivitiesPage() {
   // Changing the key after saving gives a fresh, empty form.
   const [added, setAdded] = useState(0);
 
+  const weekly = rules.data?.filter((rule) => rule.kind === "activity") ?? [];
+
   return (
     <>
       <Title>Add an activity</Title>
@@ -49,11 +51,11 @@ export default function ActivitiesPage() {
         </p>
       )}
 
-      {rules.data && rules.data.length > 0 && (
+      {weekly.length > 0 && (
         <section className="mt-10">
           <h2 className="mb-2 font-medium">Every week</h2>
           <ul className="card">
-            {rules.data.map((rule) => (
+            {weekly.map((rule) => (
               <RuleRow
                 key={rule.id}
                 rule={rule}

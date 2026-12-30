@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { api, send, type Place } from "@/lib/api";
-import { WEEKDAYS } from "@/lib/dates";
-import { ErrorText, Field, TimeFields } from "./ui";
+import { ErrorText, Field, TimeFields, WeekdayPicker } from "./ui";
 
 export type ActivityValues = {
   title: string;
@@ -50,6 +49,7 @@ export function ActivityForm({
     if (values.weekly) {
       const body = {
         ...shared,
+        kind: "activity" as const,
         weekdays: values.weekdays,
         starts_on: values.date,
         ends_on: values.until || null,
@@ -111,31 +111,7 @@ export function ActivityForm({
       )}
 
       {values.weekly && (
-        <fieldset>
-          <legend className="mb-1 text-sm text-muted">On</legend>
-          <div className="grid grid-cols-7 gap-1">
-            {WEEKDAYS.map((name, day) => {
-              const chosen = values.weekdays.includes(day);
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={chosen}
-                  onClick={() =>
-                    set({
-                      weekdays: chosen
-                        ? values.weekdays.filter((d) => d !== day)
-                        : [...values.weekdays, day],
-                    })
-                  }
-                  className="h-11 rounded-lg border border-line text-sm aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
-                >
-                  {name}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <WeekdayPicker chosen={values.weekdays} onChange={(weekdays) => set({ weekdays })} />
       )}
 
       <div className="flex gap-3">

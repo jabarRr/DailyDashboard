@@ -254,6 +254,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/activity-rules/{rule_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move Date
+         * @description Changes one date without changing the rest, by skipping it and adding a one-off.
+         */
+        post: operations["move_date_api_activity_rules__rule_id__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Calendar */
+        get: operations["get_calendar_api_calendar_get"];
+        /**
+         * Connect Calendar
+         * @description Checks the link works before saving it, then imports the classes.
+         */
+        put: operations["connect_calendar_api_calendar_put"];
+        post?: never;
+        /**
+         * Disconnect Calendar
+         * @description Forgets the link and removes the classes it imported.
+         */
+        delete: operations["disconnect_calendar_api_calendar_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/calendar/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Calendar */
+        post: operations["sync_calendar_api_calendar_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/schedule": {
         parameters: {
             query?: never;
@@ -302,6 +364,38 @@ export interface components {
              */
             date: string;
         };
+        /** CalendarIn */
+        CalendarIn: {
+            /**
+             * Url
+             * Format: password
+             */
+            url: string;
+        };
+        /** CalendarOut */
+        CalendarOut: {
+            /** Connected */
+            connected: boolean;
+            /** Last Synced At */
+            last_synced_at?: string | null;
+            /** Last Error */
+            last_error?: string | null;
+            /**
+             * Added
+             * @default 0
+             */
+            added: number;
+            /**
+             * Changed
+             * @default 0
+             */
+            changed: number;
+            /**
+             * Removed
+             * @default 0
+             */
+            removed: number;
+        };
         /** DeviceOut */
         DeviceOut: {
             /** Id */
@@ -327,6 +421,18 @@ export interface components {
             passphrase: string;
             /** Device Name */
             device_name: string;
+        };
+        /**
+         * MoveIn
+         * @description Changes one date of a weekly activity or shift.
+         */
+        MoveIn: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            to: components["schemas"]["ShiftIn"];
         };
         /** PlaceIn */
         PlaceIn: {
@@ -356,7 +462,10 @@ export interface components {
             /** Usable Minutes */
             usable_minutes: number;
         };
-        /** RuleIn */
+        /**
+         * RuleIn
+         * @description A weekly activity or shift. A shift's place is always work.
+         */
         RuleIn: {
             /**
              * Start
@@ -374,6 +483,12 @@ export interface components {
             place_id?: number | null;
             /** Travel Minutes */
             travel_minutes?: number | null;
+            /**
+             * Kind
+             * @default activity
+             * @enum {string}
+             */
+            kind: "work" | "activity";
             /** Weekdays */
             weekdays: number[];
             /**
@@ -388,6 +503,11 @@ export interface components {
         RuleOut: {
             /** Id */
             id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "work" | "activity";
             /** Title */
             title: string;
             /** Weekdays */
@@ -447,6 +567,8 @@ export interface components {
             place: string | null;
             /** Place Id */
             place_id: number | null;
+            /** Location */
+            location?: string | null;
             /** Travel Minutes */
             travel_minutes: number;
             /** Travel Override */
@@ -486,6 +608,14 @@ export interface components {
              * Format: date
              */
             date: string;
+        };
+        /** SyncIn */
+        SyncIn: {
+            /**
+             * Only If Stale
+             * @default false
+             */
+            only_if_stale: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -1142,6 +1272,171 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_date_api_activity_rules__rule_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: number;
+            };
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_calendar_api_calendar_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_calendar_api_calendar_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_calendar_api_calendar_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_calendar_api_calendar_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOut"];
+                };
             };
             /** @description Validation Error */
             422: {

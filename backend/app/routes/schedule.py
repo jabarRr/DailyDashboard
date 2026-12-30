@@ -56,6 +56,7 @@ def _from_event(event: Event) -> ScheduleItem:
         place_id=event.place_id,
         travel_minutes=_travel(event.place, event.travel_minutes),
         travel_override=event.travel_minutes,
+        location=event.location,
         event_id=event.id,
     )
 
@@ -63,7 +64,7 @@ def _from_event(event: Event) -> ScheduleItem:
 def _from_rule(rule: ActivityRule, day: date) -> ScheduleItem:
     return ScheduleItem(
         date=day,
-        kind="activity",
+        kind=rule.kind,  # type: ignore[arg-type]  # the database only allows these values
         title=rule.title,
         start=rule.start,
         end=rule.end,

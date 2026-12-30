@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { ScheduleRow } from "@/components/schedule-row";
 import { ErrorText, Title } from "@/components/ui";
-import { api, type ScheduleItem } from "@/lib/api";
+import { api, send, type ScheduleItem } from "@/lib/api";
 import { addDays, dayLabel, today } from "@/lib/dates";
 import { useLoad } from "@/lib/use-load";
 
@@ -14,6 +15,14 @@ const loadPlaces = () => api.GET("/api/places");
 export default function SchedulePage() {
   const schedule = useLoad(loadSchedule);
   const places = useLoad(loadPlaces);
+  const { reload } = schedule;
+
+  // Opening the app refreshes the timetable if it hasn't synced for a few hours.
+  useEffect(() => {
+    send(api.POST("/api/calendar/sync", { body: { only_if_stale: true } })).then(({ data }) => {
+      if (data?.connected) reload();
+    });
+  }, [reload]);
 
   return (
     <>

@@ -14,6 +14,8 @@ class Config(BaseSettings):
     database_url: str
     database_url_unpooled: str | None = None
     app_passphrase_hash: str = ""
+    # Encrypts the saved timetable link.
+    feed_key: str = ""
     # Only turned off by `npm run dev`, which runs over plain http.
     secure_cookies: bool = True
 

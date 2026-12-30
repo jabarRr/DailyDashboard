@@ -31,3 +31,7 @@ Personal, single-user app that shows how much free time a day really has.
 - Sign-in is one passphrase (Argon2 hash in the environment) and a revocable session per device. Only token hashes are stored.
 - Shifts and one-off activities are stored as UTC moments. Weekly ones are stored as London wall-clock rules and worked out when read.
 - API types for the website are generated, never written by hand.
+- The timetable link is encrypted in the database with `FEED_KEY`. It is never logged, returned by the API or put in an error message.
+- A sync matches classes by feed ID and occurrence. A failed or empty feed keeps the saved classes. Only a missing future class counts as cancelled.
+- Weekly shifts are rules with `kind = work`. Changing one date skips it in the rule and adds a one-off shift.
+- The timetable import (phase 4) was built before the Today and Week screens (phase 3).

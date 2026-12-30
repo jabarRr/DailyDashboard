@@ -47,12 +47,14 @@ class Place(Base):
 
 
 class Event(Base):
-    """Something at an exact moment: a shift or a one-off activity."""
+    """Something at an exact moment: a class, a shift or a one-off activity."""
 
     __tablename__ = "events"
     __table_args__ = (
         CheckConstraint("source IN ('uni', 'work', 'activity')", name="source"),
         CheckConstraint("ends_at > starts_at", name="order"),
+        # Syncing the timetable again can't create duplicates.
+        Index("uq_events_feed", "feed_uid", "feed_occurrence", unique=True),
         # Submitting the same shift twice can't create a duplicate.
         Index(
             "uq_events_work_start",
@@ -69,15 +71,21 @@ class Event(Base):
     ends_at: Mapped[datetime]
     place_id: Mapped[int | None] = mapped_column(ForeignKey("places.id"))
     travel_minutes: Mapped[int | None]  # each way, replaces the place's own time
+    # Only for classes from the timetable feed.
+    location: Mapped[str | None]
+    feed_uid: Mapped[str | None]
+    feed_occurrence: Mapped[str | None]
     place: Mapped[Place | None] = relationship(lazy="joined")
 
 
 class ActivityRule(Base):
-    """An activity that repeats weekly, in London wall-clock time."""
+    """An activity or shift that repeats weekly, in London wall-clock time."""
 
     __tablename__ = "activity_rules"
+    __table_args__ = (CheckConstraint("kind IN ('work', 'activity')", name="kind"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(server_default="activity")
     title: Mapped[str]
     weekdays: Mapped[list[int]] = mapped_column(ARRAY(SmallInteger))  # 0 is Monday
     start: Mapped[time]
@@ -88,6 +96,20 @@ class ActivityRule(Base):
     place_id: Mapped[int | None] = mapped_column(ForeignKey("places.id"))
     travel_minutes: Mapped[int | None]
     place: Mapped[Place | None] = relationship(lazy="joined")
+
+
+class CalendarFeed(Base):
+    """The university timetable link. There is at most one row."""
+
+    __tablename__ = "calendar_feed"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    url_encrypted: Mapped[str]
+    last_synced_at: Mapped[datetime]
+    last_error: Mapped[str | None]
+    last_added: Mapped[int] = mapped_column(default=0)
+    last_changed: Mapped[int] = mapped_column(default=0)
+    last_removed: Mapped[int] = mapped_column(default=0)
 
 
 class DeviceSession(Base):

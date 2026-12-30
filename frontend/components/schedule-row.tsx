@@ -6,20 +6,24 @@ import { clock, dayLabel } from "@/lib/dates";
 import { ActivityForm } from "./activity-form";
 import { ErrorText, Field, TimeFields } from "./ui";
 
+type Shift = { date: string; start: string; end: string };
+
 const colours = { uni: "bg-uni", work: "bg-work", activity: "bg-activity" };
 
 export function ScheduleRow({
   item,
   places,
+  title = item.title,
   onChanged,
 }: {
   item: ScheduleItem;
   places: Place[];
+  title?: string;
   onChanged: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const details = [
-    item.place,
+    item.location || item.place,
     item.travel_minutes > 0 && `${item.travel_minutes} min each way`,
     item.rule_id && "weekly",
   ].filter(Boolean);
@@ -39,7 +43,7 @@ export function ScheduleRow({
       >
         <span aria-hidden className={`h-8 w-1 shrink-0 rounded-full ${colours[item.kind]}`} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{item.title}</span>
+          <span className="block truncate font-medium">{title}</span>
           {details.length > 0 && (
             <span className="block truncate text-sm text-muted">{details.join(", ")}</span>
           )}
@@ -48,6 +52,11 @@ export function ScheduleRow({
           {clock(item.start)}-{clock(item.end)}
           {item.ends_next_day && <span className="block text-sm text-muted">next day</span>}
         </span>
+        {item.kind !== "uni" && (
+          <span className="w-10 shrink-0 text-right font-medium text-accent">
+            {open ? "Close" : "Edit"}
+          </span>
+        )}
       </button>
       {open && (
         <div className="px-4 pb-4">
@@ -75,15 +84,43 @@ function Editor({
     if (!result.error) onDone();
   }
 
+  if (item.kind === "uni") {
+    return (
+      <p className="text-sm text-muted">
+        {item.title}
+        {item.location && `, ${item.location}`}. This comes from your timetable, so it can&apos;t be
+        changed here.
+      </p>
+    );
+  }
+
   if (item.rule_id != null) {
     const path = { rule_id: item.rule_id };
+    const isWork = item.kind === "work";
     return (
       <div className="space-y-2">
-        <p className="text-sm text-muted">To change every week, use the Activities tab.</p>
+        {isWork && (
+          <ShiftForm
+            item={item}
+            label="Save this day only"
+            save={(to) =>
+              send(
+                api.POST("/api/activity-rules/{rule_id}/move", {
+                  params: { path },
+                  body: { date: item.date, to },
+                }),
+              )
+            }
+            onSaved={onDone}
+          />
+        )}
+        <p className="text-sm text-muted">
+          To change every week, use the {isWork ? "Shifts" : "Activities"} tab.
+        </p>
         <ErrorText>{error}</ErrorText>
         <button
           type="button"
-          className="button-plain -ml-3 text-danger"
+          className="button-plain w-full text-danger"
           onClick={() =>
             finish(
               send(
@@ -107,7 +144,12 @@ function Editor({
   return (
     <div className="space-y-2">
       {isShift ? (
-        <ShiftForm item={item} eventId={item.event_id} onSaved={onDone} />
+        <ShiftForm
+          item={item}
+          label="Save changes"
+          save={(body) => send(api.PUT("/api/shifts/{event_id}", { params, body }))}
+          onSaved={onDone}
+        />
       ) : (
         <ActivityForm
           eventId={item.event_id}
@@ -149,11 +191,13 @@ function Editor({
 
 function ShiftForm({
   item,
-  eventId,
+  label,
+  save,
   onSaved,
 }: {
   item: ScheduleItem;
-  eventId: number;
+  label: string;
+  save: (shift: Shift) => Promise<{ error: string | null }>;
   onSaved: () => void;
 }) {
   const [date, setDate] = useState(item.date);
@@ -161,12 +205,7 @@ function ShiftForm({
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {
-    const result = await send(
-      api.PUT("/api/shifts/{event_id}", {
-        params: { path: { event_id: eventId } },
-        body: { date, ...times },
-      }),
-    );
+    const result = await save({ date, ...times });
     setError(result.error);
     if (!result.error) onSaved();
   }
@@ -190,7 +229,7 @@ function ShiftForm({
       </Field>
       <TimeFields {...times} onChange={setTimes} />
       <ErrorText>{error}</ErrorText>
-      <button className="button w-full">Save changes</button>
+      <button className="button w-full">{label}</button>
     </form>
   );
 }

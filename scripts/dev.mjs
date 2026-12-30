@@ -6,6 +6,7 @@ import { backend, frontend, python, run } from "./run.mjs";
 const url = localUrl("dashboard");
 const env = { DATABASE_URL: url, DATABASE_URL_UNPOOLED: url, SECURE_COOKIES: "false" };
 
+await run(python, ["-m", "app.ensure_feed_key"], { cwd: backend, env }).done;
 console.log("Starting the database...");
 const stopDb = await startDb();
 const migration = await run(python, ["-m", "alembic", "upgrade", "head"], { cwd: backend, env })

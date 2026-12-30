@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, FastAPI
 
 from app.auth import require_session
-from app.routes import activities, auth, places, schedule, shifts
+from app.routes import activities, auth, calendar, places, schedule, shifts
 
 # The public docs page is off. `npm run types` reads the schema directly instead.
 app = FastAPI(title="Daily dashboard", openapi_url=None)
@@ -18,7 +18,7 @@ def health() -> str:
 
 
 private = APIRouter(prefix="/api", dependencies=[Depends(require_session)])
-for module in (auth, places, shifts, activities, schedule):
+for module in (auth, places, shifts, activities, calendar, schedule):
     private.include_router(module.router)
 
 app.include_router(public)
